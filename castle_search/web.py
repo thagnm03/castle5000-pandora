@@ -1,3 +1,5 @@
+"""HTTP entry points for query planning, retrieval and image delivery."""
+
 import os
 import sqlite3
 from contextlib import asynccontextmanager
