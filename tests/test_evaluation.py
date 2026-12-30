@@ -2,7 +2,6 @@ import unittest
 
 from castle_search.matching import spatial_match, temporal_matches
 from castle_search.planning import Frame, RankedFrame, Region
-from contest_scores import summarize
 from evaluate import image_metrics
 
 
@@ -28,15 +27,3 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(result["recall"], .5)
         self.assertEqual(result["average_precision"], .25)
         self.assertEqual(result["reciprocal_rank"], .5)
-
-    def test_contest_mean_weights_each_task_equally(self):
-        rows = [
-            {"team": "A", "group": "KIS", "task": "KIS1", "score": "0"},
-            {"team": "A", "group": "KIS", "task": "KIS2", "score": "30"},
-            {"team": "A", "group": "QA", "task": "QA1", "score": "90"},
-        ]
-        [team] = summarize(rows)
-        self.assertEqual(team["overall"], 40)
-        self.assertEqual(team["KIS_positive"], 1)
-        with self.assertRaises(ValueError):
-            summarize(rows + rows[:1])

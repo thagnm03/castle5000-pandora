@@ -19,7 +19,6 @@ Trong 5.000 ảnh chụp cùng căn bếp, nhiều ảnh có cả ghế và đè
 | [matching.py](castle_search/matching.py) | So thứ tự khung, tâm vùng và độ chồng lấn. |
 | [dres.py](castle_search/dres.py) | Kiểm tra câu đang thi và gửi ảnh KIS hoặc văn bản QA khi người dùng xác nhận. |
 | [prepare_kis.py](prepare_kis.py) và [evaluate.py](evaluate.py) | Trích câu hỏi và tính sáu chỉ số truy xuất. |
-| [contest_scores.py](contest_scores.py) | Tính lại bảng điểm thi từ CSV của lớp. |
 
 ## Chuẩn bị dữ liệu và tạo chỉ mục
 
@@ -103,13 +102,7 @@ Nếu dữ liệu WISE nằm ngoài `runtime/projects`, thêm `--db "đường-d
 
 Các chỉ số lấy trung bình theo câu. AP@K chia cho giá trị nhỏ hơn giữa K và số ảnh đúng. nDCG dùng nhãn nhị phân. Để đo thêm quan hệ, có thể cung cấp `temporal_evidence` (tên ảnh đích và danh sách ảnh manh mối) hoặc `spatial_evidence` (tên ảnh đích và các cặp `subject`, `object` theo dạng [x, y, w, h] chuẩn hóa). Mỗi khung trong cặp cần có IoU từ 0,5 với nhãn tương ứng. Bộ KIS đang dùng chưa có các nhãn này.
 
-## Điểm thi và kết nối DRES
-
-Lệnh dưới đây đọc các cột `team`, `task`, `group`, `score` của tệp thi. Mỗi câu có cùng trọng số, kể cả câu 0 điểm. Tệp này do môn học cung cấp riêng. Điểm thi gồm cả 16 câu KIS và 6 câu QA, khác với phép đo trên danh sách ảnh ở trên.
-
-```powershell
-python contest_scores.py "$HOME/Downloads/scores-Thi Chinh Thuc (1).csv"
-```
+## Kết nối DRES
 
 Kết nối DRES là tùy chọn, mặc định tắt. Theo mục 4–8 của hướng dẫn DRES Castle5000 của lớp, lấy mã phiên và mã buổi thi do ban tổ chức cấp. Đặt `DRES_SESSION` và `DRES_EVALUATION_ID` trong môi trường cục bộ rồi chạy `docker compose up -d --no-deps advanced`. Giữ kín mã phiên. Tệp `.env` nằm ngoài Git và ngữ cảnh dựng Docker.
 
