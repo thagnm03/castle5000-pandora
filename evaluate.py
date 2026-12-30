@@ -9,7 +9,8 @@ from statistics import mean
 import httpx
 from pydantic import BaseModel, Field, TypeAdapter
 
-from castle_search.planning import SIGLIP, SearchRequest, intersection_over_union
+from castle_search.matching import intersection_over_union
+from castle_search.planning import SIGLIP, SearchRequest
 from castle_search.retrieval import Catalog, SearchResult
 from castle_search.wise_client import WiseClient
 
@@ -77,6 +78,7 @@ def main():
     parser.add_argument("--advanced-url", default="http://127.0.0.1:9672/")
     parser.add_argument("--db", type=Path, default=Path("runtime/projects/castle5000/metadata/internal.db"))
     parser.add_argument("--k", type=int, default=24, choices=range(1, 61), metavar="1–60")
+    parser.add_argument("--output", type=Path, help="Ghi kết quả ra tệp JSON UTF-8.")
     args = parser.parse_args()
 
     cases = TypeAdapter(list[Case]).validate_json(args.cases.read_bytes())
@@ -115,7 +117,12 @@ def main():
         scores = [sample["evidence"][modality] for sample in samples if modality in sample["evidence"]]
         if scores:
             overall["advanced_evidence"][modality] = {"cases": len(scores), "hit": mean(scores)}
-    print(json.dumps({"k": args.k, "cases": len(samples), "metrics": overall, "samples": samples}, indent=2))
+    report = {"k": args.k, "cases": len(samples), "metrics": overall, "samples": samples}
+    result = json.dumps(report, indent=2)
+    if args.output:
+        args.output.write_text(result + "\n", encoding="utf-8")
+    else:
+        print(result)
 
 
 if __name__ == "__main__":

@@ -44,3 +44,11 @@ legend { font-weight: 600; }
 .preview span + span { border: 2px dashed #ffe28c; }
 .caption { padding: .55rem .75rem; display: grid; gap: .25rem; }
 .caption a { font-size: .9rem; }
+#dres { margin-top: 1rem; }
+#task-name { margin-left: .75rem; font-weight: 600; }
+#answer:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .5rem; }
+#answer label { flex: 1 1 14rem; }
+.submit-image { display: none; }
+.kis .submit-image { display: block; margin-top: .5rem; }
+#verdict { color: #174a7c; }
+#verdict.error { color: #9b1d28; }

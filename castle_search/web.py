@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from .dres import Dres, Submission
 from .planning import OWLV2, SIGLIP, SearchRequest, plan_query
 from .retrieval import Catalog, Retriever, SearchResult
 from .wise_client import WiseClient, WiseUnavailable
@@ -17,12 +18,13 @@ from .wise_client import WiseClient, WiseUnavailable
 STATIC = Path(__file__).with_name("static")
 
 
-def create_app(settings=None, transport=None) -> FastAPI:
+def create_app(settings=None, transport=None, dres_transport=None) -> FastAPI:
     settings = os.environ if settings is None else settings
     base_url = settings.get("WISE_URL", "http://127.0.0.1:9670/castle5000/")
     public_url = settings.get("WISE_PUBLIC_URL", base_url)
     db = Path(settings.get("WISE_DB", "runtime/projects/castle5000/metadata/internal.db"))
     catalog_lock = Lock()
+    dres = Dres(settings, transport=dres_transport)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -86,6 +88,29 @@ def create_app(settings=None, transport=None) -> FastAPI:
             return Retriever(wise, catalog(request)).search(plan, body.limit, body.max_gap)
         except WiseUnavailable as error:
             raise HTTPException(503, str(error)) from error
+
+    @app.get("/api/dres/status")
+    def dres_status():
+        return {"enabled": dres.enabled}
+
+    @app.get("/api/dres/task")
+    def dres_task():
+        return dres.current_task()
+
+    @app.post("/api/dres/submit")
+    def submit(body: Submission, request: Request):
+        if request.headers.get("X-DRES-Confirm") != "yes":
+            raise HTTPException(403, "Cần xác nhận trước khi gửi bài.")
+        origin = request.headers.get("origin")
+        if origin and origin != str(request.base_url).rstrip("/"):
+            raise HTTPException(403, "Chỉ nhận bài từ giao diện đang mở.")
+        filename = None
+        if body.media_id is not None:
+            frame = catalog(request).frames.get(body.media_id)
+            if frame is None:
+                raise HTTPException(404, "Ảnh không có trong danh mục Castle5000.")
+            filename = frame.filename
+        return dres.submit(body, filename)
 
     @app.get("/media/{media_id}", include_in_schema=False)
     def media(media_id: int, request: Request, thumbnail: bool = False):

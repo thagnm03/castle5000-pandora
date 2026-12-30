@@ -39,6 +39,15 @@
         <button id="edit-plan" class="secondary" type="button">Sửa điều kiện</button>
       </section>
     </form>
+    <section id="dres" hidden aria-label="Nộp đáp án lên DRES">
+      <button id="refresh-task" type="button" class="secondary">Cập nhật đề DRES</button>
+      <span id="task-name"></span>
+      <form id="answer" hidden>
+        <label>Trả lời câu QA<input name="answer" maxlength="500" required></label>
+        <button type="submit">Gửi câu trả lời</button>
+      </form>
+      <p id="verdict" role="status"></p>
+    </section>
     <section aria-label="Kết quả tìm kiếm">
       <p id="status" role="status"></p>
       <ul id="results" class="results"></ul>

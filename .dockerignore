@@ -1,4 +1,5 @@
 runtime/
+submission/
 .git/
 wise/.git/
 wise/frontend/node_modules/

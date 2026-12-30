@@ -26,6 +26,8 @@ services:
       context: .
       dockerfile: Dockerfile.advanced
     environment:
+      DRES_SESSION: ${DRES_SESSION:-}
+      DRES_EVALUATION_ID: ${DRES_EVALUATION_ID:-}
       WISE_URL: http://wise:9670/castle5000/
       WISE_PUBLIC_URL: http://127.0.0.1:9670/castle5000/
       WISE_DB: /projects/castle5000/metadata/internal.db

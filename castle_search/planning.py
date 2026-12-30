@@ -1,7 +1,6 @@
-"""Structured queries and evidence checks for the Castle5000 image collection."""
+"""Tách giờ, manh mối và quan hệ không gian từ câu truy vấn."""
 
 import re
-from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
@@ -164,23 +163,6 @@ class RankedFrame:
     score: float | None = None
 
 
-def temporal_matches(targets: list[RankedFrame], evidence: list[RankedFrame], direction: str, max_gap: int):
-    grouped = defaultdict(list)
-    for hit in evidence:
-        grouped[hit.frame.hour].append(hit)
-    sign = 1 if direction == "after" else -1
-    matches = []
-    for target in targets:
-        eligible = [
-            hit for hit in grouped[target.frame.hour]
-            if 0 < sign * (target.frame.number - hit.frame.number) <= max_gap
-        ]
-        if eligible:
-            best = min(eligible, key=lambda hit: (hit.rank, abs(target.frame.number - hit.frame.number)))
-            matches.append((target, best))
-    return sorted(matches, key=lambda pair: (-(1 / (60 + pair[0].rank) + 1 / (60 + pair[1].rank)), pair[0].rank))
-
-
 class Region(BaseModel):
     vector_id: int
     score: float
@@ -190,33 +172,3 @@ class Region(BaseModel):
 class SpatialEvidence(BaseModel):
     subject: Region
     object: Region
-
-
-def intersection_over_union(a, b):
-    ax, ay, aw, ah = a
-    bx, by, bw, bh = b
-    width = max(0.0, min(ax + aw, bx + bw) - max(ax, bx))
-    height = max(0.0, min(ay + ah, by + bh) - max(ay, by))
-    intersection = width * height
-    union = aw * ah + bw * bh - intersection
-    return intersection / union if union > 0 else 0.0
-
-
-def spatial_match(subjects: list[Region], objects: list[Region], relation: Relation):
-    matches = []
-    for subject in subjects:
-        ax, ay, aw, ah = subject.bbox
-        for object_region in objects:
-            bx, by, bw, bh = object_region.bbox
-            overlap = intersection_over_union(subject.bbox, object_region.bbox)
-            if subject.vector_id == object_region.vector_id or overlap >= 0.85:
-                continue
-            dx, dy = (bx + bw / 2) - (ax + aw / 2), (by + bh / 2) - (ay + ah / 2)
-            satisfied = {
-                "left_of": dx > 0.02, "right_of": dx < -0.02,
-                "above": dy > 0.02, "below": dy < -0.02,
-                "overlaps": overlap >= 0.10,
-            }
-            if satisfied[relation]:
-                matches.append(SpatialEvidence(subject=subject, object=object_region))
-    return max(matches, key=lambda pair: min(pair.subject.score, pair.object.score), default=None)

@@ -1,3 +1,5 @@
+import { imageButton } from './dres.js';
+
 const form = document.getElementById('search');
 const status = document.getElementById('status');
 const results = document.getElementById('results');
@@ -53,6 +55,7 @@ function renderResult(result, plan) {
     labels.textContent = `Viền liền · ${plan.spatial.subject} · Viền đứt · ${plan.spatial.object}`;
     caption.append(labels);
   }
+  caption.append(imageButton(result.image));
   item.append(preview, caption);
   return item;
 }
