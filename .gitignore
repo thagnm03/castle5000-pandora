@@ -1,0 +1,7 @@
+/wise/
+/runtime/
+/submission/
+/.venv/
+/.env
+__pycache__/
+*.pyc

@@ -1,0 +1,8 @@
+runtime/
+.git/
+wise/.git/
+wise/frontend/node_modules/
+wise/frontend/dist/
+.venv/
+.env
+**/__pycache__/

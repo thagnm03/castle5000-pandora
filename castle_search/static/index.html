@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Castle5000 · Tìm ảnh nâng cao</title>
+  <link rel="stylesheet" href="/static/search.css">
+  <script src="/static/search.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="/wise">← WISE gốc</a>
+    <h1>Tìm ảnh Castle5000</h1>
+    <form id="search">
+      <label for="description">Mô tả ảnh</label>
+      <div class="search-row">
+        <input id="description" name="text" type="text" maxlength="500" placeholder="Người cầm ấm trà lúc 14h">
+        <button id="submit" type="submit">Tìm ảnh</button>
+        <button id="preview" class="secondary" type="button">Xem cách hiểu</button>
+      </div>
+      <label class="interpret"><input name="parse_text" type="checkbox" checked> Tách điều kiện trong câu</label>
+      <details>
+        <summary>Điều kiện tìm kiếm</summary>
+        <div class="fields">
+          <label>Nhóm giờ<select name="hour"><option value="">Tất cả</option></select></label>
+          <label>Khoảng cách tối đa theo số khung<input name="max_gap" type="number" min="1" max="3600" value="40" required></label>
+          <label>Ảnh đích xuất hiện<select name="direction"><option value="after">Sau manh mối</option><option value="before">Trước manh mối</option></select></label>
+          <label>Mô tả manh mối<input name="clue" type="text" maxlength="500"></label>
+        </div>
+        <fieldset class="fields">
+          <legend>Quan hệ không gian</legend>
+          <label>Vật thể thứ nhất<input name="subject" type="text" maxlength="500" placeholder="teapot"></label>
+          <label>Quan hệ<select name="relation"><option value="left_of">Bên trái</option><option value="right_of">Bên phải</option><option value="above">Phía trên</option><option value="below">Phía dưới</option><option value="overlaps">Chồng lấn</option></select></label>
+          <label>Vật thể thứ hai<input name="object" type="text" maxlength="500" placeholder="person"></label>
+        </fieldset>
+      </details>
+      <section id="plan" class="plan" aria-label="Cách hiểu truy vấn" hidden>
+        <dl id="plan-fields"></dl>
+        <button id="edit-plan" class="secondary" type="button">Sửa điều kiện</button>
+      </section>
+    </form>
+    <section aria-label="Kết quả tìm kiếm">
+      <p id="status" role="status"></p>
+      <ul id="results" class="results"></ul>
+    </section>
+  </main>
+</body>
+</html>

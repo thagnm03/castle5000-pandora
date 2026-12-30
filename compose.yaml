@@ -1,0 +1,38 @@
+name: castle5000-advanced
+services:
+  wise:
+    image: castle5000-wise-stock:local
+    build:
+      context: .
+      dockerfile: Dockerfile.wise
+    gpus: all
+    shm_size: 1g
+    environment:
+      FEATURE_EXTRACTOR_CONFIG: '{"default":{"compile":false}}'
+      MAX_SEARCH_RESULTS: '5000'
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+      PORT: 9670
+    ports:
+      - '127.0.0.1:9670:9670'
+    volumes:
+      - ${CASTLE_IMAGES:-../castle5000_contest/data/images}:/castle/images:ro
+      - ${CASTLE_PROJECTS:-./runtime/projects}:/projects
+      - models:/models
+    command: ['serve', '--project-dir', '/projects/castle5000']
+
+  advanced:
+    image: castle5000-advanced:local
+    build:
+      context: .
+      dockerfile: Dockerfile.advanced
+    environment:
+      WISE_URL: http://wise:9670/castle5000/
+      WISE_PUBLIC_URL: http://127.0.0.1:9670/castle5000/
+      WISE_DB: /projects/castle5000/metadata/internal.db
+    ports:
+      - '127.0.0.1:9672:9672'
+    volumes:
+      - ${CASTLE_PROJECTS:-./runtime/projects}:/projects:ro
+
+volumes:
+  models:
